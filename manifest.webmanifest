@@ -1,0 +1,19 @@
+{
+  "name": "摇滚吉他半年实战工作台",
+  "short_name": "吉他实战",
+  "description": "离线优先的摇滚吉他半年练习工作台，支持 GitHub 私有仓库与 Obsidian 双向同步",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101216",
+  "theme_color": "#101216",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
