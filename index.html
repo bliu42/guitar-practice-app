@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="吉他实战">
+  <meta name="theme-color" content="#101216">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>摇滚吉他半年实战工作台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎸</div>
+        <div class="brand-text">
+          <div class="brand-title">摇滚吉他实战</div>
+          <div class="brand-sub">半年 168 天工作台</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="main-nav">
+        <button type="button" class="nav-item is-active" data-view="today">
+          <span class="nav-ico">🎯</span>
+          <span>今日练习</span>
+        </button>
+        <button type="button" class="nav-item" data-view="songs">
+          <span class="nav-ico">🎵</span>
+          <span>曲目实战</span>
+          <span class="nav-badge" id="nav-songs-badge">0/8</span>
+        </button>
+        <button type="button" class="nav-item" data-view="fretboard">
+          <span class="nav-ico">🗺️</span>
+          <span>指板与乐理</span>
+        </button>
+        <button type="button" class="nav-item" data-view="tuner">
+          <span class="nav-ico">🎚️</span>
+          <span>调音器</span>
+        </button>
+        <button type="button" class="nav-item" data-view="roadmap">
+          <span class="nav-ico">📊</span>
+          <span>半年进度看板</span>
+          <span class="nav-badge" id="nav-days-badge">0/168</span>
+        </button>
+        <button type="button" class="nav-item" data-view="library">
+          <span class="nav-ico">📚</span>
+          <span>知识库与指南</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tool-btns">
+          <button type="button" class="btn-ghost btn-sm" id="btn-github-sync" title="GitHub 私有仓库双向同步">
+            ☁️ 同步 <span class="pending-badge" id="gh-pending-badge" hidden>0</span>
+          </button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-sync-refresh" title="重新读取最新进度">↻</button>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="btn-ipad-connect" style="width:100%;" title="局域网内扫码临时打开">📱 局域网扫码</button>
+        <div class="sync-pill" id="sync-status">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-text">正在连接笔记库...</span>
+        </div>
+        <div class="current-day-meta" id="sidebar-progress-meta">
+          当前进度：W01 · Day 001
+        </div>
+        <div class="shortcut-hint">快捷键：空格 节拍器 · [ ] ±4 BPM</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="main-area">
+      <!-- Compact Tablet / Mobile Top Bar (shown <= 960px) -->
+      <header class="tablet-topbar" id="tablet-topbar">
+        <div class="tb-top-row">
+          <div class="tb-brand">🎸 摇滚吉他实战</div>
+          <div class="tb-actions">
+            <button type="button" class="btn-ghost btn-sm" id="tb-github-sync">☁️ 同步 <span class="pending-badge" id="tb-gh-pending-badge" hidden>0</span></button>
+            <button type="button" class="btn-ghost btn-sm" id="tb-ipad-connect">📱 扫码</button>
+            <button type="button" class="btn-ghost btn-sm" id="tb-sync-refresh">↻</button>
+          </div>
+        </div>
+        <nav class="tb-nav" id="tablet-nav">
+          <button type="button" class="tb-nav-btn is-active" data-view="today">🎯 今日</button>
+          <button type="button" class="tb-nav-btn" data-view="songs">🎵 曲目</button>
+          <button type="button" class="tb-nav-btn" data-view="fretboard">🗺️ 指板</button>
+          <button type="button" class="tb-nav-btn" data-view="tuner">🎚️ 调音</button>
+          <button type="button" class="tb-nav-btn" data-view="roadmap">📊 看板</button>
+          <button type="button" class="tb-nav-btn" data-view="library">📚 知识库</button>
+        </nav>
+      </header>
+      <div class="view-container" id="view-container">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <div>正在读取《摇滚吉他半年计划》文档...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-over Reference Drawer for [[Wikilinks]] -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="note-drawer" id="note-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-tag" id="drawer-tag">参考文档</span>
+        <h2 class="drawer-title" id="drawer-title">笔记详情</h2>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="btn-ghost btn-sm" id="drawer-open-full" hidden>在主页面打开</button>
+        <button type="button" class="btn-icon" id="drawer-close" aria-label="关闭参考栏">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body markdown-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Persistent Bottom Audio Console Dock -->
+  <footer class="audio-dock" id="audio-dock">
+    <div class="dock-left">
+      <button type="button" class="dock-play-btn" id="dock-play-btn" title="播放/停止节拍器 (Space)">
+        <span id="dock-play-icon">▶</span>
+      </button>
+      <div class="dock-bpm-group">
+        <div class="dock-bpm-display">
+          <span class="dock-bpm-val" id="dock-bpm-val">72</span>
+          <span class="dock-bpm-unit">BPM</span>
+        </div>
+        <div class="dock-bpm-btns">
+          <button type="button" class="mini-btn" id="dock-bpm-m4" title="降低 4 BPM ([)">-4</button>
+          <button type="button" class="mini-btn" id="dock-bpm-p4" title="提高 4 BPM (])">+4</button>
+          <button type="button" class="mini-btn" id="dock-bpm-p6" title="提高 6 BPM">+6</button>
+          <button type="button" class="mini-btn" id="dock-tap-btn" title="连点测速">Tap</button>
+        </div>
+      </div>
+      <input type="range" class="dock-slider" id="dock-bpm-slider" min="30" max="240" value="72" aria-label="BPM 滑块">
+    </div>
+
+    <div class="dock-center">
+      <div class="beat-leds" id="beat-leds" aria-label="节拍指示灯">
+        <span class="beat-led is-accent" data-beat="0"></span>
+        <span class="beat-led" data-beat="1"></span>
+        <span class="beat-led" data-beat="2"></span>
+        <span class="beat-led" data-beat="3"></span>
+      </div>
+      <div class="bar-counter" id="bar-counter">小节 1</div>
+      <div class="dock-chord-badge" id="dock-chord-badge" hidden></div>
+    </div>
+
+    <div class="dock-right">
+      <select class="dock-select" id="dock-groove-select" title="选择鼓机律动或节拍器">
+        <option value="click">标准节拍器</option>
+        <option value="rock8">摇滚 8 分律动</option>
+        <option value="garage">车库四四拍</option>
+        <option value="grunge16">Grunge 16 分推进</option>
+        <option value="britpop">英伦切分</option>
+        <option value="punk">朋克下拨推进</option>
+        <option value="blues">布鲁斯 Shuffle</option>
+      </select>
+
+      <select class="dock-select dock-sub-select" id="dock-sub-select" title="细分音符">
+        <option value="1">四分</option>
+        <option value="2">八分</option>
+        <option value="4">十六分</option>
+        <option value="3">三连音</option>
+      </select>
+
+      <div class="trainer-wrap">
+        <button type="button" class="btn-chip" id="dock-trainer-btn" title="四小节零杂音自动升速">
+          <span>↗ 梯度</span>
+        </button>
+        <div class="trainer-popover" id="trainer-popover" hidden>
+          <div class="tp-title">梯度提速器（四小节升速铁律）</div>
+          <label class="tp-row">
+            <input type="checkbox" id="tp-enabled">
+            <span>启用自动升速</span>
+          </label>
+          <label class="tp-row">
+            <span>每次增加 BPM</span>
+            <input type="number" id="tp-step" value="4" min="1" max="20">
+          </label>
+          <label class="tp-row">
+            <span>每隔几小节</span>
+            <input type="number" id="tp-bars" value="4" min="1" max="16">
+          </label>
+          <label class="tp-row">
+            <span>目标上限 BPM</span>
+            <input type="number" id="tp-max" value="124" min="40" max="240">
+          </label>
+        </div>
+      </div>
+
+      <div class="dock-timer-pill" id="dock-timer-pill" hidden>
+        <span class="dt-dot"></span>
+        <span id="dock-timer-label">计时</span>
+        <span class="dt-time" id="dock-timer-time">00:00</span>
+        <button type="button" class="dt-toggle" id="dock-timer-toggle" title="暂停/继续">⏸</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- iPad / LAN Connection Modal -->
+  <div class="modal-backdrop" id="ipad-modal-backdrop" hidden></div>
+  <div class="ipad-modal" id="ipad-modal" role="dialog" aria-modal="true" aria-labelledby="ipad-modal-title" hidden>
+    <div class="modal-header">
+      <div>
+        <div class="drawer-tag">局域网直连</div>
+        <h2 class="drawer-title" id="ipad-modal-title">📱 在 iPad 上打开工作台</h2>
+      </div>
+      <button type="button" class="btn-icon" id="ipad-modal-close" aria-label="关闭弹窗">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ipad-qr-wrap">
+        <div class="ipad-qr-box" id="ipad-qr-box">正在生成二维码...</div>
+        <div class="ipad-url-col">
+          <div id="ipad-nic-select-wrap" hidden style="margin-bottom:8px;">
+            <label for="ipad-nic-select" style="display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">选择网卡地址</label>
+            <select id="ipad-nic-select" class="dock-select" style="width:100%;"></select>
+          </div>
+          <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">访问地址（与电脑同一 Wi-Fi / 路由器）</div>
+          <div class="ipad-url-row">
+            <code class="ipad-url-code" id="ipad-url-text">获取中...</code>
+            <button type="button" class="btn-primary btn-sm" id="ipad-copy-url">复制链接</button>
+          </div>
+          <ol class="ipad-steps">
+            <li>确认 iPad 与这台电脑连接在<strong>同一个局域网</strong>，且电脑上的服务终端保持开启。</li>
+            <li>用 iPad 相机扫描左侧二维码，或在 Safari 直接输入上面的地址。</li>
+            <li>点击 Safari <strong>分享按钮 → 添加到主屏幕</strong>，即可像原生 App 一样全屏练琴，打卡会实时写回电脑 Obsidian。</li>
+          </ol>
+          <div class="ipad-tip">
+            提示：如 iPad 无法打开，请右键管理员运行目录里的 <code>allow-ipad-firewall.bat</code> 放行端口 4173。因 Safari 限制 HTTP 页面调用麦克风，iPad 上可使用标准音拨弦耳听调音；节拍器、鼓机、指板发声与同步打卡全部正常。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Private Repo Cloud Sync Modal -->
+  <div class="modal-backdrop" id="github-modal-backdrop" hidden></div>
+  <div class="ipad-modal github-modal" id="github-modal" role="dialog" aria-modal="true" aria-labelledby="github-modal-title" hidden>
+    <div class="modal-header">
+      <div>
+        <div class="drawer-tag">离线优先 PWA · 双向同步</div>
+        <h2 class="drawer-title" id="github-modal-title">☁️ GitHub 私有仓库同步</h2>
+      </div>
+      <button type="button" class="btn-icon" id="github-modal-close" aria-label="关闭弹窗">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="gh-status-bar">
+        <span class="badge badge-blue" id="gh-mode-badge">模式检测中</span>
+        <span class="badge badge-mute" id="gh-pending-info">待上传 0 篇</span>
+        <span class="gh-last-sync" id="gh-last-sync">尚未同步</span>
+      </div>
+
+      <div class="gh-form">
+        <div class="gh-row-2">
+          <div class="field">
+            <label for="gh-owner">GitHub 用户名</label>
+            <input type="text" id="gh-owner" placeholder="例如：zhangsan" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="gh-repo">私有笔记仓库名</label>
+            <input type="text" id="gh-repo" placeholder="guitar-plan-notes" value="guitar-plan-notes" autocomplete="off">
+          </div>
+        </div>
+        <div class="gh-row-2">
+          <div class="field">
+            <label for="gh-branch">分支名</label>
+            <input type="text" id="gh-branch" placeholder="main" value="main" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="gh-token">Fine-grained Token（仅存本机）</label>
+            <div style="display:flex;gap:6px;">
+              <input type="password" id="gh-token" placeholder="github_pat_..." autocomplete="off">
+              <button type="button" class="btn-ghost btn-sm" id="gh-toggle-token" title="显示/隐藏 Token">显</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gh-actions-grid">
+        <button type="button" class="btn-ghost btn-sm" id="gh-save-test">保存并测试连接</button>
+        <button type="button" class="btn-primary btn-sm" id="gh-smart-sync">☁️ 双向智能同步</button>
+        <button type="button" class="btn-ghost btn-sm" id="gh-force-pull">⬇ 从云端拉取全部</button>
+        <button type="button" class="btn-ghost btn-sm" id="gh-force-push">⬆ 上传本机全部</button>
+      </div>
+
+      <div class="gh-progress-msg" id="gh-progress-msg" hidden></div>
+
+      <div class="gh-conflict-box" id="gh-conflict-box" hidden>
+        <div class="gh-conflict-title">⚠️ 检测到以下笔记在两端同时修改，请选择保留版本：</div>
+        <div id="gh-conflict-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="ipad-tip" style="margin-top:14px;">
+        <strong>安全说明：</strong>Token 只保存在当前设备的浏览器本地存储（不会上传到任何第三方）。建议在 GitHub 创建一个 <strong>仅授权私有笔记仓库 Contents: Read &amp; Write</strong> 的 Fine-grained Token。首次使用时：电脑端先点「⬆ 上传本机全部」，iPad 端再点「⬇ 从云端拉取全部」，以后每次点「☁️ 双向智能同步」即可。
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
